@@ -1,0 +1,48 @@
+name: Ganti tema Navy dan kuning
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/tema-navy.yml']
+permissions:
+  contents: write
+jobs:
+  tema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Terapkan warna
+        run: |
+          python3 - <<'PY'
+          import re
+          from PIL import Image
+          p='index.html'; s=open(p,encoding='utf-8').read()
+          exact=[('--g:#00463c','--g:#0b1f3a'),('--g2:light-dark(#00695a,#3fb39c)','--g2:light-dark(#1f4e8c,#ffc83d)'),('--lime:#e6f5c8','--lime:#ffc83d'),('--bg:light-dark(#ffffff,#0f1513)','--bg:light-dark(#ffffff,#0d1526)'),('--ink:light-dark(#14201c,#e7efe9)','--ink:light-dark(#0f1b2d,#e8eef7)'),('--mut:light-dark(#5b6b65,#9bb0a7)','--mut:light-dark(#56657a,#9fb0c8)'),('--rule:light-dark(#dfe6e2,#26332e)','--rule:light-dark(#dde4ee,#22304a)'),('--soft:light-dark(#f3f7f4,#16201c)','--soft:light-dark(#f3f6fb,#121d33)')]
+          for a,b in exact:
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          hexmap={'#00463c':'#0b1f3a','#0a5a4d':'#14305a','#1f7466':'#24497f','#2f7a6c':'#34588f','#d7e8df':'#c9d7ee','#bcd6cb':'#aebfdc','#e6f5c8':'#ffc83d','#0b3b33':'#0b1f3a','#1f5a4f':'#0b1f3a','#b8e986':'#ffc83d','#14201c':'#0f1b2d','#e7efe9':'#e8eef7','#33413c':'#33405a'}
+          for a,b in hexmap.items():
+              s=re.sub(re.escape(a)+r'(?![0-9a-fA-F])',b,s,flags=re.I)
+          open(p,'w',encoding='utf-8').write(s)
+          m=open('manifest.webmanifest').read().replace('#00463c','#0b1f3a'); open('manifest.webmanifest','w').write(m)
+          w=open('sw.js').read().replace("const V='cc-v1'","const V='cc-v2'"); open('sw.js','w').write(w)
+          N=(11,31,58); Y=(255,200,61)
+          for f in ['icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png']:
+              im=Image.open(f).convert('RGBA'); px=im.load()
+              for y in range(im.height):
+                  for x in range(im.width):
+                      r,g,b,a=px[x,y]
+                      if a==0 or (r>240 and g>240 and b>235): continue
+                      t=max(0.0,min(1.0,(g-70)/175))
+                      px[x,y]=tuple(round(N[i]*(1-t)+Y[i]*t) for i in range(3))+(a,)
+              im.save(f)
+          print('ok')
+          PY
+      - name: Simpan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Tema Navy dan kuning"
+          git push
