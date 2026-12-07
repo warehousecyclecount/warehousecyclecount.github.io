@@ -1,5 +1,5 @@
 /* Cycle Count Online - service worker: app bisa dibuka tanpa sinyal */
-const V='cc-v1';
+const V='cc-v2';
 const SHELL=['/','/manifest.webmanifest','/icon-192.png'];
 const CDN=/^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|cdn\.sheetjs\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
