@@ -930,7 +930,7 @@ $('bCreate').addEventListener('click',async()=>{
  const {c,m}=bSelect();if(!m.length)return;
  const b=$('bCreate');b.disabled=true;b.textContent='Membuat sesi…';
  const d=new Date(),p=n=>String(n).padStart(2,'0');
- const fl=docFloors();const docBase=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}-${fl[0]}-${fl[1]}`;let doc=docBase;
+ const fl=docFloors();const docBase=`CC-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}-${fl[0]}-${fl[1]}`;let doc=docBase;
  const crit=`${c.basis==='ak'?'Qty Aktual':'Qty On Hand'} ${c.from<=-1e9?'min':c.from} s/d ${c.to>=1e9?'maks':c.to}${c.area?' · lantai '+c.area:''}${c.q?' · cari "'+c.q+'"':''}`;
  const lines=m.map(r=>({bin:r.bin,area:r.area,sku:r.sku,nama:r.nama,variant:r.variant,sys:r[c.basis]}));
  for(let k=0;k<3;k++){
