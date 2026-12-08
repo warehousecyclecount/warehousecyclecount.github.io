@@ -898,6 +898,7 @@ $('bFile').addEventListener('change',async e=>{
  }catch(err){$('bSrc').textContent='Gagal membaca file: '+err.message}
 });
 let AREAS=[];
+function docFloors(){const cl=x=>String(x??'').replace(/[^A-Za-z0-9.]+/g,'')||'X';if(!AREAS.length)return['X','X'];let i=+$('bAreaF').value||0,j=$('bAreaT').value===''?AREAS.length-1:+$('bAreaT').value;if(i>j)[i,j]=[j,i];return[cl(AREAS[i]),cl(AREAS[j])]}
 function areaRange(){if(!AREAS.length)return{set:null,label:''};let i=+$('bAreaF').value||0,j=$('bAreaT').value===''?AREAS.length-1:+$('bAreaT').value;if(i>j)[i,j]=[j,i];const all=i===0&&j===AREAS.length-1;const sel=AREAS.slice(i,j+1);$('bAreaInfo').textContent=all?`Semua ${AREAS.length} kode lantai`:`${sel.length} dari ${AREAS.length} kode lantai: ${sel.length>8?sel.slice(0,4).join(', ')+' … '+sel.slice(-2).join(', '):sel.join(', ')}`;return{set:all?null:new Set(sel),label:all?'':(i===j?AREAS[i]:AREAS[i]+' s/d '+AREAS[j])}}
 function bCrit(){const a=$('bFrom').value,b=$('bTo').value,ar=areaRange();return{from:a===''?-1e9:+a,to:b===''?1e9:+b,basis:$('bBasis').value,area:ar.label,areaSet:ar.set,q:$('bQ').value.trim().toLowerCase(),max:+$('bMax').value||0,pick:$('bPick').value}}
 const locSort=(a,b)=>a.bin.localeCompare(b.bin,'en',{numeric:true})||a.sku.localeCompare(b.sku);
@@ -929,7 +930,7 @@ $('bCreate').addEventListener('click',async()=>{
  const {c,m}=bSelect();if(!m.length)return;
  const b=$('bCreate');b.disabled=true;b.textContent='Membuat sesi…';
  const d=new Date(),p=n=>String(n).padStart(2,'0');
- let doc=`CC-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+ const fl=docFloors();const docBase=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}-${fl[0]}-${fl[1]}`;let doc=docBase;
  const crit=`${c.basis==='ak'?'Qty Aktual':'Qty On Hand'} ${c.from<=-1e9?'min':c.from} s/d ${c.to>=1e9?'maks':c.to}${c.area?' · lantai '+c.area:''}${c.q?' · cari "'+c.q+'"':''}`;
  const lines=m.map(r=>({bin:r.bin,area:r.area,sku:r.sku,nama:r.nama,variant:r.variant,sys:r[c.basis]}));
  for(let k=0;k<3;k++){
@@ -937,7 +938,7 @@ $('bCreate').addEventListener('click',async()=>{
    const sid=await rpc('cc_create_session',{p_doc:doc,p_date:$('bDate').value||today(),p_criteria:crit,p_basis:c.basis==='ak'?'Qty Aktual':'Qty On Hand',p_source:STOCK_SRC,p_checker:$('bChecker').value||null,p_lines:lines,p_show_sys:document.querySelector('input[name=bSys]:checked')?.value==='1'});
    toast(`Sesi ${doc} dibuat (${fmt(lines.length)} bin). Sekarang bagi area ke petugas.`);
    b.textContent='Buat sesi online';bUpdate();openDetail(sid);return;
-  }catch(e){if(String(e.code)==='23505'){doc=doc.replace(/-\d+$/,'')+'-'+(k+2);continue}toast('Gagal membuat sesi: '+errMsg(e),1);break}
+  }catch(e){if(String(e.code)==='23505'){doc=docBase+'-'+(k+2);continue}toast('Gagal membuat sesi: '+errMsg(e),1);break}
  }
  b.disabled=false;b.textContent='Buat sesi online';
 });
