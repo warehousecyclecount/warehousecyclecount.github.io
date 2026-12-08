@@ -1,0 +1,24 @@
+name: Format nomor dokumen
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/nomor-dokumen.yml']
+permissions:
+  contents: write
+jobs:
+  ubah:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ubah format nomor dokumen
+        run: |
+          echo 'H4sIAO2OF2sC/7VTwY7aMBS85yvSiJVtxQnQ05bIi+i2qJe9dKuqbUiFSQyYGjuync2qC/9eJwTIqr02UqR47HlvMn7D96XS1tfMKwngsmDP8dbuBUh8Q1TJJCwxk7kquNwQUNl1dAtQrBktIPIKtnbEElK8QhPPd89GqBUVvmkX1BjmSps4V5W0kCJCxhgCKvOt0gDTdHI7yvB1G7UsQ4yrXwqas7aw13QIBLN+oXKyvL+PBi9FvGF2XgnxnVEN0XHwUsIWe1DSbiEKxz3sA7UMInSMLsgnVWnTQFcel5VlLbZMAtwKCXIljfXXgrjGc6FUw0lOoEPeU8PI8v9qccfWIh1l3cc4c+rOTnQSkqBzqMMu3g2jxaIIB0MMAApBBEL4K3yLAhz0yD285/Ps88fZI0mzixGvwIVcVzK3XEm/58vLyZdckGdy92i1Gxf4PJ2Cdlg6QenPWfSDRr9H0bs4C4ebRtnhAL6BhK/hm7ZBLJjc2C3SzFZapm4Puzdrf5qTcADBauaGb+7KPlFRscNhhHfkDH85w4QQAKb9itF4Ev51rOnL73Yo5XiXkXSHeZZ0nXMBW3rKM4Qvi12GsqOzqgsGqME/wlFr7i7ZIK8+BQiYOt6Za2pqollsqhXU3YR9JSDPoyforguBAAu6XxXU309eb98UILiB3CVlH2+0qko4Rs1w4Rq3ASJjlPj9ho28s5oaeaVuuKCkNt+yAiDvD9BuA3D6AwAA' | base64 -d | gunzip > /tmp/p.py
+          echo '130e60520971821b7b488c6a890c6790e236d2bde88296fd538ec429bc5110b3  /tmp/p.py' | sha256sum -c
+          python3 /tmp/p.py
+      - name: Simpan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "Nomor dokumen: tanggal-jam dibuat + kode lantai awal dan akhir"
+          git push
