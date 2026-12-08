@@ -1,0 +1,24 @@
+name: Fitur hapus riwayat (Warehouse Manager)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/hapus-riwayat.yml']
+permissions:
+  contents: write
+jobs:
+  ubah:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tambah pilih dan hapus riwayat
+        run: |
+          echo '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' | base64 -d | gunzip > /tmp/p.py
+          echo '3c6ac13d822f8e21803a7e362a07e6834745a110cb2ff6a092b26ef9eabc7048  /tmp/p.py' | sha256sum -c
+          python3 /tmp/p.py
+      - name: Simpan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "Warehouse Manager bisa memilih dan menghapus riwayat cycle count"
+          git push
