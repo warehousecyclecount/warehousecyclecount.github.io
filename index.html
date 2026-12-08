@@ -237,6 +237,11 @@ main{padding:22px 0 60px}
   .stbl tr[data-id]:hover td{background:var(--soft)}
   .stbl .doc{font-weight:700;white-space:nowrap}
   .stbl small{display:block;color:var(--mut);font-size:13px}
+  .selc{width:44px;text-align:center}.selc input{width:20px;height:20px;accent-color:var(--g2);cursor:pointer;vertical-align:middle}
+  .sdel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--coral);border-radius:10px;background:color-mix(in srgb,var(--coral) 8%,var(--bg))}
+  .sdel span{flex:1;font-weight:700}
+  .btn.del{background:var(--coral);color:#fff;border-color:var(--coral)}
+  .stbl tr.sel td{background:color-mix(in srgb,var(--lime) 28%,var(--bg))}
   </style>
   <section id="pSesi" hidden>
    <div class="vh"><div><h2 id="sTitle">Sesi cycle count</h2><p class="muted" id="sSub">Semua lembar hitung online beserta progres dan hasilnya.</p></div><button class="btn" id="sRefresh" type="button">Muat ulang</button></div>
@@ -246,7 +251,8 @@ main{padding:22px 0 60px}
     <div class="fld"><label for="sTo">Sampai tanggal</label><input id="sTo" type="date"></div>
     <div class="fld"><label for="sQ">Cari</label><input id="sQ" type="search" placeholder="No. dokumen / kriteria"></div>
    </div>
-   <div class="scroll"><table class="stbl stack"><thead><tr><th>Tanggal</th><th>No. dokumen</th><th>Status</th><th>Checker</th><th class="r">Dihitung</th><th class="r">Akurasi</th><th class="r">Kurang</th><th class="r">Lebih</th><th class="r">Selisih unit</th></tr></thead><tbody id="sTb"></tbody></table></div>
+   <div class="sdel" id="sDelBar" hidden><span id="sSelN">0 sesi dipilih</span><button class="btn" id="sDelClr" type="button">Batal pilih</button><button class="btn del" id="sDel" type="button">Hapus terpilih</button></div>
+   <div class="scroll"><table class="stbl stack"><thead><tr><th class="selc" hidden><input type="checkbox" id="sAll" aria-label="Pilih semua sesi yang tampil"></th><th>Tanggal</th><th>No. dokumen</th><th>Status</th><th>Checker</th><th class="r">Dihitung</th><th class="r">Akurasi</th><th class="r">Kurang</th><th class="r">Lebih</th><th class="r">Selisih unit</th></tr></thead><tbody id="sTb"></tbody></table></div>
   </section>
 
   <!-- DETAIL SESI -->
@@ -943,14 +949,20 @@ async function loadSessions(){
  try{SESS=await rpc('cc_sessions_list',{p_limit:500});setBadges(SESS);renderSessions()}catch(e){$('sTb').innerHTML=`<tr><td colspan="9" class="empty">Gagal memuat: ${esc(errMsg(e))}</td></tr>`}
 }
 const accS=s=>s.counted?(s.counted-s.diff)/s.counted*100:0;
+let SEL=new Set(),SVIS=[];const canDel=()=>!!ME&&ME.role==='wm';
 function renderSessions(){
  const st=$('sStatus').value,f=$('sFrom').value,t=$('sTo').value,q=$('sQ').value.trim().toLowerCase();
  const L=SESS.filter(s=>(!st||s.status===st)&&(!f||s.count_date>=f)&&(!t||s.count_date<=t)&&(!q||(s.doc_no+' '+(s.criteria||'')).toLowerCase().includes(q)));
- $('sTb').innerHTML=L.length?L.map(s=>`<tr data-id="${esc(s.id)}"><td class="tnum">${esc(s.count_date)}</td><td class="doc">${esc(s.doc_no)}<small>${esc(s.criteria||'')}</small></td><td>${chipSt(s.status)}</td><td>${esc(uname(s.checker_id))}</td><td class="r tnum">${fmt(s.counted)}/${fmt(s.n)}</td><td class="r tnum">${s.counted?pct(accS(s)):'–'}</td><td class="r tnum c-short">${fmt(s.short)}</td><td class="r tnum c-over">${fmt(s.over)}</td><td class="r tnum">${sgn(s.net)}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">${SESS.length?'Tidak ada sesi pada filter ini.':'Belum ada sesi. Buat lembar hitung terlebih dulu.'}</td></tr>`;
+ $('sTb').innerHTML=L.length?L.map(s=>`<tr data-id="${esc(s.id)}"${SEL.has(s.id)?' class="sel"':''}>${canDel()?`<td class="selc"><input type="checkbox" class="sCk" aria-label="Pilih ${esc(s.doc_no)}"${SEL.has(s.id)?' checked':''}></td>`:''}<td class="tnum">${esc(s.count_date)}</td><td class="doc">${esc(s.doc_no)}<small>${esc(s.criteria||'')}</small></td><td>${chipSt(s.status)}</td><td>${esc(uname(s.checker_id))}</td><td class="r tnum">${fmt(s.counted)}/${fmt(s.n)}</td><td class="r tnum">${s.counted?pct(accS(s)):'–'}</td><td class="r tnum c-short">${fmt(s.short)}</td><td class="r tnum c-over">${fmt(s.over)}</td><td class="r tnum">${sgn(s.net)}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">${SESS.length?'Tidak ada sesi pada filter ini.':'Belum ada sesi. Buat lembar hitung terlebih dulu.'}</td></tr>`;
+ syncSel(L);
 }
+function syncSel(L){SVIS=L;for(const id of [...SEL])if(!SESS.some(s=>s.id===id))SEL.delete(id);const th=document.querySelector('#pSesi th.selc');if(th)th.hidden=!canDel();$('sDelBar').hidden=!canDel()||!SEL.size;$('sSelN').textContent=fmt(SEL.size)+' sesi dipilih';const a=$('sAll');const v=L.map(s=>s.id);a.checked=v.length>0&&v.every(i=>SEL.has(i));a.indeterminate=!a.checked&&v.some(i=>SEL.has(i))}
+$('sAll').addEventListener('change',e=>{for(const s of SVIS)e.target.checked?SEL.add(s.id):SEL.delete(s.id);renderSessions()});
+$('sDelClr').addEventListener('click',()=>{SEL.clear();renderSessions()});
+$('sDel').addEventListener('click',async()=>{if(!canDel())return;const ids=[...SEL];if(!ids.length)return;const docs=SESS.filter(s=>SEL.has(s.id)).map(s=>s.doc_no);if(!confirm(`Hapus permanen ${ids.length} sesi beserta semua hasil hitungnya?\n\n${docs.slice(0,10).join('\n')}${docs.length>10?'\n…':''}\n\nTindakan ini tidak bisa dibatalkan.`))return;const b=$('sDel');b.disabled=true;b.textContent='Menghapus…';try{const n=await rpc('cc_delete_sessions',{p_ids:ids});SEL.clear();toast(`${fmt(n)} sesi dihapus dari riwayat.`);await loadSessions()}catch(e){toast('Gagal menghapus: '+errMsg(e),1)}finally{b.disabled=false;b.textContent='Hapus terpilih'}});
 for(const id of ['sStatus','sFrom','sTo','sQ'])$(id).addEventListener('input',renderSessions);
 $('sRefresh').addEventListener('click',loadSessions);
-$('sTb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)openDetail(r.dataset.id)});
+$('sTb').addEventListener('click',e=>{const c=e.target.closest('td.selc');if(c){const ck=c.querySelector('input');if(e.target!==ck)ck.checked=!ck.checked;const tr=c.closest('tr');ck.checked?SEL.add(tr.dataset.id):SEL.delete(tr.dataset.id);tr.classList.toggle('sel',ck.checked);syncSel(SVIS);return}const r=e.target.closest('tr[data-id]');if(r)openDetail(r.dataset.id)});
 
 // ---------- detail sesi ----------
 let D={sid:null,s:null,lines:[],view:'all',page:0};
